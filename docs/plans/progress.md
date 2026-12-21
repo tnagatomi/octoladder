@@ -65,10 +65,11 @@ test/                 # vitest suites, one per module, plus smoke.test.ts
 - `.github/workflows/check-dist.yml` — rebuilds `dist/` and fails if it
   differs from what was committed.
 - `.github/dependabot.yml` — dependency update PRs.
+- `.github/workflows/release.yml` — on a `vX.Y.Z` tag push, creates the
+  GitHub Release and moves the major tag (`v1`).
 
 ## Known gaps / ideas
 
-- No moving major tag (`v1`); README examples reference `@v1`.
 - Action runtime is `node20`.
 - Users with more than 1000 merged PRs in the fetch window are skipped
   instead of the window being split.

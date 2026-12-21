@@ -1,0 +1,83 @@
+name: Release
+
+# Pushing a `vX.Y.Z` tag publishes that version:
+#   1. checks the tagged commit is on main and its dist/ matches src/,
+#   2. creates the GitHub Release with auto-generated notes,
+#   3. moves the major tag (`vX`) to the same commit, so operators pinned
+#      to `tnagatomi/octoladder@vX` pick up the release.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag is on main
+        run: |
+          sha="$(git rev-parse "${TAG}^{commit}")"
+          echo "SHA=${sha}" >> "$GITHUB_ENV"
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::${TAG} (${sha}) is not on main. Tag a commit from main." >&2
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Check dist matches src
+        run: |
+          npm ci
+          npm run build
+          if [[ -n "$(git status --porcelain dist/)" ]]; then
+            echo "::error::dist/ at ${TAG} is out of sync with src/. Run 'npm run build:dist' on main, merge, and tag again." >&2
+            git status --porcelain dist/
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; leaving it as is."
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+
+      - name: Move major tag
+        run: |
+          major="${TAG%%.*}"
+          # Only move the major tag forward to the highest vX.Y.Z, so
+          # re-tagging an older patch never rolls operators back.
+          latest="$(git tag --list "${major}.*.*" --sort=-v:refname | head -n1)"
+          if [[ "$latest" != "$TAG" ]]; then
+            echo "${TAG} is not the latest ${major}.x (${latest}); not moving ${major}."
+            exit 0
+          fi
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${major}" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${major}" \
+              -f sha="$SHA" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/${major}" -f sha="$SHA" >/dev/null
+          fi
+          echo "${major} -> ${SHA}"

@@ -182,7 +182,9 @@ npm run type-check     # tsc --noEmit
 npm run build:dist     # npm ci + bundle dist/index.js with @vercel/ncc
 ```
 
-`dist/` must be re-committed whenever `src/` changes — a `check-dist` workflow guards against drift on PR. Use `npm run build:dist` (not plain `npm run build`) so the bundle is built from the exact `package-lock.json` tree that CI uses.
+`dist/` must be re-committed whenever `src/` changes — rebuild it with `npm run build:dist` (a clean `npm ci` plus `ncc`) so it matches CI; a `check-dist` workflow guards against drift on PR.
+
+To publish a version, push a `vX.Y.Z` tag on `main`; the Release workflow creates the GitHub Release and moves `v1`.
 
 ## Troubleshooting
 
