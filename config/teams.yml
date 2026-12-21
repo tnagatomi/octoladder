@@ -1,7 +1,7 @@
 # Declarative list of GitHub teams whose members Octoladder should track.
-# Edit this file, commit, and redeploy (or wait for the next sync) to add or
-# remove teams. Both additions and removals are reconciled against the DB on
-# each sync run.
+# Edit this file and commit; the next sync run (scheduled or manual) picks up
+# the change. Both additions and removals are reconciled against
+# data/state.json on each sync run.
 #
 # Each entry requires:
 #   - org:       the GitHub org login (e.g. "rails")
