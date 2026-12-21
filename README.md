@@ -185,3 +185,7 @@ To publish a version, push a `vX.Y.Z` tag on `main`; the Release workflow create
 - **`ResultsTruncated` for a user**: that user has more than 1000 merged PRs in the search window, which is GitHub's API hard cap.
 - **Pages deploy fails with `Get Pages site failed`**: Pages source isn't set to "GitHub Actions" yet. Re-do step 5 of setup.
 - **Push rejected on the state commit**: a concurrent commit landed on `main` between checkout and push. The workflow's `git pull --rebase` handles the common case; re-run the workflow to retry.
+
+## License
+
+[MIT](LICENSE)
