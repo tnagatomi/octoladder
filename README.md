@@ -1,6 +1,6 @@
 # Octoladder
 
-Visualize and rank merged-PR contributions of members of one or more GitHub organizations. Distributed as a **composite GitHub Action**: operators add a single workflow file to their own repository, the action does the rest, and upgrades arrive as small `dependabot` PRs that bump the action's version pin.
+Visualize and rank merged-PR contributions of members of one or more GitHub organizations. Distributed as a **JavaScript GitHub Action**: operators add a single workflow file to their own repository, the action does the rest, and upgrades arrive as small `dependabot` PRs that bump the action's version pin.
 
 ## How it works
 
@@ -123,9 +123,17 @@ Settings → Pages → Build and deployment:
 
 Actions tab → "Sync and publish" → **Run workflow**. The first run backfills to January 1 of the previous calendar year, so weekly / monthly / yearly views are populated on day one. After that, the schedule takes over.
 
-### 7. (Optional) Auto-update the action
+### 7. (Optional) Choose how to follow releases
 
-Add `.github/dependabot.yml`:
+Releases and their changes are listed on the [Releases page](https://github.com/tnagatomi/octoladder/releases). Pick one way to reference the action:
+
+| `uses:`                                   | You get                                                    |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `tnagatomi/octoladder@v1`                 | Every `v1.x.y` release automatically, no breaking changes   |
+| `tnagatomi/octoladder@v1.6.0`             | Exactly that version until you change it                    |
+| `tnagatomi/octoladder@<commit-sha> # v1.6.0` | Exactly that commit; the safest pin, upgraded by Dependabot |
+
+To get upgrade PRs for an exact pin (version or SHA), add `.github/dependabot.yml`:
 
 ```yaml
 version: 2
@@ -135,7 +143,7 @@ updates:
     schedule: { interval: weekly }
 ```
 
-Dependabot will open PRs whenever `tnagatomi/octoladder` (or the other pinned actions) ships a new version. Merge to upgrade.
+Dependabot will open PRs whenever `tnagatomi/octoladder` (or the other pinned actions) ships a new version. Merge to upgrade. With `@v1` there is nothing to bump until `v2`, which is a breaking release you upgrade to by hand.
 
 ## Action inputs
 
@@ -175,7 +183,9 @@ npm run type-check     # tsc --noEmit
 npm run build          # bundle dist/index.js with @vercel/ncc
 ```
 
-`dist/` must be re-committed whenever `src/` changes — a `check-dist` workflow guards against drift on PR.
+`dist/` must be re-committed whenever `src/` changes — rebuild it with `npm run build:dist` (a clean `npm ci` plus `ncc`) so it matches CI; a `check-dist` workflow guards against drift on PR.
+
+To publish a version, see [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Troubleshooting
 
