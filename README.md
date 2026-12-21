@@ -1,6 +1,6 @@
 # Octoladder
 
-Visualize and rank merged-PR contributions of members of one or more GitHub organizations. Distributed as a **composite GitHub Action**: operators add a single workflow file to their own repository, the action does the rest, and upgrades arrive as small `dependabot` PRs that bump the action's version pin.
+Visualize and rank merged-PR contributions of members of one or more GitHub organizations. Distributed as a **JavaScript GitHub Action** (Node.js runtime, bundled into `dist/index.js`): operators add a single workflow file to their own repository, the action does the rest, and upgrades arrive as small `dependabot` PRs that bump the action's version pin.
 
 ## How it works
 
@@ -117,7 +117,12 @@ The PAT is issued under your own GitHub account; admin approval is generally **n
 Settings → Pages → Build and deployment:
 
 - Source: **GitHub Actions**
-- Visibility: **Private** (Enterprise required for private Pages; access is governed by repo read permission)
+- Visibility: **Private** (access is governed by repo read permission)
+
+> [!WARNING]
+> **Private Pages require GitHub Enterprise Cloud.** Access control for Pages sites is only available to organizations on Enterprise Cloud. On any other plan (Free, Pro, Team) the published site is **public on the internet, even if the repository is private**.
+>
+> The generated site lists every tracked team member's GitHub login, avatar, and merged PRs. Without Enterprise Cloud, that member list becomes publicly visible. If that's not acceptable for your org, don't deploy to Pages: drop the three Pages steps from the workflow and use the rendered `site/` some other way (for example, upload it with `actions/upload-artifact` and view it locally).
 
 ### 6. Run the first sync
 
@@ -156,7 +161,9 @@ min_stars: 20           # repo star floor; default: 20
 
 If you change the time zone, also adjust the cron expression in your workflow so the schedule fires on Monday morning local time (Actions cron is UTC-only).
 
-`min_stars` filters merged PRs by the star count of the repository they were merged into (applied as the `stars:>=N` qualifier on GitHub PR search). Set to `0` to disable the floor and count every public merged PR.
+`min_stars` filters merged PRs by the star count of the repository they were merged into. GitHub's issue/PR search has no `stars:` qualifier, so the action searches all public merged PRs first and then drops those whose repository has fewer than `min_stars` stars (looked up once per repository via `GET /repos/{owner}/{repo}`). Set to `0` to disable the floor, count every public merged PR, and skip the repository lookups.
+
+PRs to archived repositories are never counted (the search uses `archived:false`).
 
 ## Operating
 
@@ -169,17 +176,18 @@ If you change the time zone, also adjust the cron expression in your workflow so
 ## Local development (this repository)
 
 ```sh
-npm install
+npm ci
 npm test               # vitest
 npm run type-check     # tsc --noEmit
-npm run build          # bundle dist/index.js with @vercel/ncc
+npm run build:dist     # npm ci + bundle dist/index.js with @vercel/ncc
 ```
 
-`dist/` must be re-committed whenever `src/` changes — a `check-dist` workflow guards against drift on PR.
+`dist/` must be re-committed whenever `src/` changes — a `check-dist` workflow guards against drift on PR. Use `npm run build:dist` (not plain `npm run build`) so the bundle is built from the exact `package-lock.json` tree that CI uses.
 
 ## Troubleshooting
 
-- **`Octokit::NotFound` / 404 on a team**: the PAT can't see that team (wrong slug, secret team you're not a member of, SSO not authorized for the org).
-- **`ResultsTruncated` for a user**: that user has more than 1000 merged PRs in the search window, which is GitHub's API hard cap.
+- **`GitHub 404 on GET /orgs/{org}/teams/{team_slug}/members`** (the run fails with `Not Found`): the PAT can't see that team (wrong org or slug, secret team you're not a member of, SSO not authorized for the org).
+- **`Skipping <login>: GitHub search returned N results, exceeding the 1000-result cap`**: that user has more than 1000 merged PRs in the search window, which is GitHub's search API hard cap. The user is skipped (warning only) and the rest of the sync continues.
+- **`Skipping <login>: GitHub search index does not recognize author:<login>`**: the team API returned a user the search index doesn't know (recent rename, suspended or deleted account). The user is skipped for this run.
 - **Pages deploy fails with `Get Pages site failed`**: Pages source isn't set to "GitHub Actions" yet. Re-do step 5 of setup.
 - **Push rejected on the state commit**: a concurrent commit landed on `main` between checkout and push. The workflow's `git pull --rebase` handles the common case; re-run the workflow to retry.

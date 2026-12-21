@@ -1,5 +1,7 @@
 # Octoladder — MVP Plan
 
+> **Historical document.** Octoladder is now a TypeScript JavaScript Action (`action.yml`, `dist/index.js`) that operators call from their own repository. The architecture and stack described below have been replaced; see `progress.md` for the current state and `README.md` for operator setup. Product goals and acceptance criteria still apply.
+
 ## Context
 
 Octoladder is a self-hosted full-stack Rails application that visualizes and ranks
