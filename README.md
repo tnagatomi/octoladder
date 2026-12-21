@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Run Octoladder
-        uses: tnagatomi/octoladder@v1
+        uses: tnagatomi/octoladder@bf15bcf1798be17981bc2f23218b00ad93389507 # v1.6.0
         with:
           token: ${{ secrets.OCTOLADDER_GITHUB_TOKEN }}
 
@@ -123,17 +123,11 @@ Settings → Pages → Build and deployment:
 
 Actions tab → "Sync and publish" → **Run workflow**. The first run backfills to January 1 of the previous calendar year, so weekly / monthly / yearly views are populated on day one. After that, the schedule takes over.
 
-### 7. (Optional) Choose how to follow releases
+### 7. Keep the action up to date
 
-Releases and their changes are listed on the [Releases page](https://github.com/tnagatomi/octoladder/releases). Pick one way to reference the action:
+The workflow above pins Octoladder to a commit SHA, like the other actions in it. A SHA can't be moved after the fact, so a compromised or mistaken tag can't change the code your workflow runs. The `# v1.6.0` comment tells you, and Dependabot, which release it is. Releases and their changes are listed on the [Releases page](https://github.com/tnagatomi/octoladder/releases).
 
-| `uses:`                                   | You get                                                    |
-| ----------------------------------------- | ---------------------------------------------------------- |
-| `tnagatomi/octoladder@v1`                 | Every `v1.x.y` release automatically, no breaking changes   |
-| `tnagatomi/octoladder@v1.6.0`             | Exactly that version until you change it                    |
-| `tnagatomi/octoladder@<commit-sha> # v1.6.0` | Exactly that commit; the safest pin, upgraded by Dependabot |
-
-To get upgrade PRs for an exact pin (version or SHA), add `.github/dependabot.yml`:
+Add `.github/dependabot.yml` to get a PR that bumps the SHA and the comment whenever a new version ships:
 
 ```yaml
 version: 2
@@ -143,7 +137,14 @@ updates:
     schedule: { interval: weekly }
 ```
 
-Dependabot will open PRs whenever `tnagatomi/octoladder` (or the other pinned actions) ships a new version. Merge to upgrade. With `@v1` there is nothing to bump until `v2`, which is a breaking release you upgrade to by hand.
+Merge the PR to upgrade. Other ways to reference the action:
+
+| `uses:`                       | You get                                                   |
+| ----------------------------- | --------------------------------------------------------- |
+| `tnagatomi/octoladder@v1`     | Every `v1.x.y` release automatically, without upgrade PRs |
+| `tnagatomi/octoladder@v1.6.0` | That version, upgraded by Dependabot PRs                   |
+
+`@v1` is simplest, but it runs whatever `v1` points to at the time, and organizations that require SHA-pinned actions will reject it.
 
 ## Action inputs
 

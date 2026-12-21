@@ -5,7 +5,7 @@ on GitHub:
 
 | Ref            | Example  | Who uses it                                    |
 | -------------- | -------- | ---------------------------------------------- |
-| `vX.Y.Z` tag   | `v1.7.0` | Operators pinning an exact version (or its SHA) |
+| `vX.Y.Z` tag   | `v1.7.0` | Operators pinning a commit SHA (`# v1.7.0` comment, the README default) or the version |
 | `vX` major tag | `v1`     | Operators following `tnagatomi/octoladder@v1`  |
 | GitHub Release | `v1.7.0` | Changelog for everyone                         |
 
@@ -44,6 +44,9 @@ Semantic versioning, judged from the operator's side:
 4. Optionally edit the Release on GitHub to add a short summary or upgrade
    notes above the generated list. For a major release, always write the
    upgrade steps there.
+5. Update the README's workflow example to the new commit SHA and version
+   comment (`uses: tnagatomi/octoladder@<sha> # v1.7.0`) in a small PR.
+   A commit can't contain its own SHA, so this always lands after the tag.
 
 ## Starting a new major version
 
