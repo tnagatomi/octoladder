@@ -175,7 +175,7 @@ npm run build          # bundle dist/index.js with @vercel/ncc
 
 `dist/` must be re-committed whenever `src/` changes — rebuild it with `npm run build:dist` (a clean `npm ci` plus `ncc`) so it matches CI; a `check-dist` workflow guards against drift on PR.
 
-To publish a version, see [docs/RELEASING.md](docs/RELEASING.md).
+To publish a version, push a `vX.Y.Z` tag on `main`; the Release workflow creates the GitHub Release and moves `v1`.
 
 ## Troubleshooting
 
