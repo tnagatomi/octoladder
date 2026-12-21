@@ -1,6 +1,6 @@
 # Octoladder
 
-Visualize and rank merged-PR contributions of members of one or more GitHub organizations. Distributed as a **composite GitHub Action**: operators add a single workflow file to their own repository, the action does the rest, and upgrades arrive as small `dependabot` PRs that bump the action's version pin.
+Visualize and rank merged-PR contributions of members of one or more GitHub organizations. Distributed as a **JavaScript GitHub Action**: operators add a single workflow file to their own repository, the action does the rest, and upgrades arrive as small `dependabot` PRs that bump the action's version pin.
 
 ## How it works
 
@@ -175,7 +175,9 @@ npm run type-check     # tsc --noEmit
 npm run build          # bundle dist/index.js with @vercel/ncc
 ```
 
-`dist/` must be re-committed whenever `src/` changes — a `check-dist` workflow guards against drift on PR.
+`dist/` must be re-committed whenever `src/` changes — rebuild it with `npm run build:dist` (a clean `npm ci` plus `ncc`) so it matches CI; a `check-dist` workflow guards against drift on PR.
+
+To publish a version, push a `vX.Y.Z` tag on `main`; the Release workflow creates the GitHub Release and moves `v1`.
 
 ## Troubleshooting
 
