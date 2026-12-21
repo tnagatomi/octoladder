@@ -123,9 +123,9 @@ Settings → Pages → Build and deployment:
 
 Actions tab → "Sync and publish" → **Run workflow**. The first run backfills to January 1 of the previous calendar year, so weekly / monthly / yearly views are populated on day one. After that, the schedule takes over.
 
-### 7. (Optional) Pin a commit SHA
+### 7. (Optional) Auto-update the action
 
-To pin an exact commit instead of `@v1`, take the commit of a release from the [Releases page](https://github.com/tnagatomi/octoladder/releases) and write `uses: tnagatomi/octoladder@<commit-sha> # vX.Y.Z`. Add `.github/dependabot.yml` to get PRs that bump it when a new version ships:
+Add `.github/dependabot.yml`:
 
 ```yaml
 version: 2
@@ -134,6 +134,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
 ```
+
+Dependabot will open PRs whenever `tnagatomi/octoladder` (or the other pinned actions) ships a new version. Merge to upgrade.
 
 ## Action inputs
 
