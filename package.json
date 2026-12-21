@@ -2,6 +2,7 @@
   "name": "octoladder",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Visualize and rank merged-PR contributions across GitHub teams.",
   "scripts": {
